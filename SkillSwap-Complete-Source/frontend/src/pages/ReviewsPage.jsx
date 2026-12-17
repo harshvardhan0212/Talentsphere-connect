@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import toast from "react-hot-toast";
 import api from "../api/axios";
 
 export default function ReviewsPage() {
@@ -9,38 +10,32 @@ export default function ReviewsPage() {
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
 
+  const loadReviews = useCallback(async () => {
+    try {
+      const { data } = await api.get(`/reviews/${userId}`);
+      setReviews(data.reviews || []);
+    } catch (error) {
+      console.error(error);
+    }
+  }, [userId]);
+
   useEffect(() => {
     loadReviews();
-  }, []);
-
-  const loadReviews = async () => {
-    try {
-      const { data } = await api.get(
-        `/reviews/${userId}`
-      );
-
-      setReviews(data.reviews);
-    } catch (error) {
-      console.log(error);
-    }
-  };
+  }, [loadReviews]);
 
   const submitReview = async () => {
     try {
-      await api.post(
-        `/reviews/${userId}`,
-        {
-          rating,
-          comment,
-        }
-      );
+      await api.post(`/reviews/${userId}`, {
+        rating,
+        comment,
+      });
 
       setComment("");
       loadReviews();
-
-      alert("Review Added");
+      toast.success("Review added successfully!");
     } catch (error) {
-      console.log(error);
+      toast.error(error.response?.data?.message || "Unable to submit review");
+      console.error(error);
     }
   };
 

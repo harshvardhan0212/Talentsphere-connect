@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
@@ -7,17 +7,7 @@ export default function MessagesPage() {
   const [users, setUsers] = useState([]);
   const { user: currentUser } = useAuth();
 
-  useEffect(() => {
-    loadUsers();
-
-    const interval = setInterval(() => {
-      loadUsers();
-    }, 5000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  const loadUsers = async () => {
+  const loadUsers = useCallback(async () => {
     try {
       const { data } = await api.get("/users");
 
@@ -32,7 +22,17 @@ export default function MessagesPage() {
     } catch (error) {
       console.error(error);
     }
-  };
+  }, [currentUser?._id]);
+
+  useEffect(() => {
+    loadUsers();
+
+    const interval = setInterval(() => {
+      loadUsers();
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [loadUsers]);
 
   return (
     <div>

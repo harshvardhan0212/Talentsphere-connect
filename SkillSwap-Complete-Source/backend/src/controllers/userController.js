@@ -50,53 +50,38 @@ export const searchUsersBySkill = asyncHandler(
 // Get nearby users
 export const getNearbyUsers = asyncHandler(
   async (req, res) => {
-    try {
-      const { lat, lng } = req.query;
+    const lat = Number(req.query.lat);
+    const lng = Number(req.query.lng);
 
-      console.log("========== NEARBY DEBUG ==========");
-      console.log("Current User:", req.user._id);
-      console.log("Lat:", lat);
-      console.log("Lng:", lng);
-
-      const users = await User.find({
-        _id: { $ne: req.user._id },
-        location: {
-          $near: {
-            $geometry: {
-              type: "Point",
-              coordinates: [
-                Number(lng),
-                Number(lat),
-              ],
-            },
-            $maxDistance: 50000,
-          },
-        },
-      }).select("-password");
-
-      console.log(
-        "Nearby Users Found:",
-        users.length
-      );
-
-      console.log(users);
-
-      res.status(200).json({
-        success: true,
-        count: users.length,
-        users,
-      });
-    } catch (error) {
-      console.log(
-        "========== NEARBY ERROR =========="
-      );
-
-      console.log(error);
-
-      res.status(500).json({
+    if (
+      req.query.lat === undefined ||
+      req.query.lng === undefined ||
+      Number.isNaN(lat) ||
+      Number.isNaN(lng)
+    ) {
+      return res.status(400).json({
         success: false,
-        message: error.message,
+        message: "Valid lat and lng query parameters are required",
       });
     }
+
+    const users = await User.find({
+      _id: { $ne: req.user._id },
+      location: {
+        $near: {
+          $geometry: {
+            type: "Point",
+            coordinates: [lng, lat],
+          },
+          $maxDistance: 50000,
+        },
+      },
+    }).select("-password");
+
+    res.status(200).json({
+      success: true,
+      count: users.length,
+      users,
+    });
   }
 );

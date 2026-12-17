@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import api from "../api/axios";
 
 export default function RequestsPage() {
@@ -23,8 +24,10 @@ export default function RequestsPage() {
   const acceptRequest = async (id) => {
     try {
       await api.put(`/requests/${id}/accept`);
+      toast.success("Request accepted!");
       loadRequests();
     } catch (error) {
+      toast.error(error.response?.data?.message || "Unable to accept request");
       console.error(error);
     }
   };
@@ -32,8 +35,10 @@ export default function RequestsPage() {
   const rejectRequest = async (id) => {
     try {
       await api.put(`/requests/${id}/reject`);
+      toast.success("Request rejected");
       loadRequests();
     } catch (error) {
+      toast.error(error.response?.data?.message || "Unable to reject request");
       console.error(error);
     }
   };

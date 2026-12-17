@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import api from "../api/axios";
 import { Link, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -26,14 +26,7 @@ export default function DiscoverPage() {
   const [aiSearchResult, setAiSearchResult] = useState(null);
   const [searchingAi, setSearchingAi] = useState(false);
 
-  useEffect(() => {
-    loadUsers();
-    if (initialKeyword) {
-      handleAiSearch(initialKeyword);
-    }
-  }, []);
-
-  const loadUsers = async () => {
+  const loadUsers = useCallback(async () => {
     try {
       const { data } = await api.get("/users");
       const filteredUsers = (data.users || []).filter(
@@ -48,26 +41,37 @@ export default function DiscoverPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const handleAiSearch = async (queryText) => {
-    const q = (queryText !== undefined ? queryText : naturalQuery).trim();
-    if (!q) {
-      setAiSearchResult(null);
-      return;
-    }
+  const handleAiSearch = useCallback(
+    async (queryText) => {
+      const q = (queryText !== undefined ? queryText : naturalQuery).trim();
+      if (!q) {
+        setAiSearchResult(null);
+        return;
+      }
 
-    setSearchingAi(true);
-    try {
-      const { data } = await api.post("/ai/search", { query: q });
-      setAiSearchResult(data);
-    } catch (error) {
-      console.error("AI Search Error:", error);
-      toast.error(error.response?.data?.message || "Search error");
-    } finally {
-      setSearchingAi(false);
+      setSearchingAi(true);
+      try {
+        const { data } = await api.post("/ai/search", { query: q });
+        setAiSearchResult(data);
+      } catch (error) {
+        console.error("AI Search Error:", error);
+        toast.error(error.response?.data?.message || "Search error");
+      } finally {
+        setSearchingAi(false);
+      }
+    },
+    [naturalQuery]
+  );
+
+  useEffect(() => {
+    loadUsers();
+    if (initialKeyword) {
+      handleAiSearch(initialKeyword);
     }
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialKeyword, loadUsers]);
 
   const sendRequest = async (user, requestedSkill) => {
     try {

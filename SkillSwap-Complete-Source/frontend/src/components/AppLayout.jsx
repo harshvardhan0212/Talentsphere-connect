@@ -15,26 +15,28 @@ export default function AppLayout() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    socket.on(
-      "new-notification",
-      (data) => {
-        console.log(
-          "Notification Received:",
-          data
-        );
+    if (!user?._id) return;
 
-        toast.success(
-          data.message
-        );
-      }
-    );
+    const joinRoom = () => {
+      socket.emit("join", user._id);
+    };
+
+    if (socket.connected) {
+      joinRoom();
+    }
+
+    const handleNotification = (data) => {
+      toast.success(data.message);
+    };
+
+    socket.on("connect", joinRoom);
+    socket.on("new-notification", handleNotification);
 
     return () => {
-      socket.off(
-        "new-notification"
-      );
+      socket.off("connect", joinRoom);
+      socket.off("new-notification", handleNotification);
     };
-  }, []);
+  }, [user?._id]);
 
   const handleLogout = () => {
     logout();
@@ -51,7 +53,7 @@ export default function AppLayout() {
   return (
     <div className="min-h-screen bg-cream text-ink">
       <header className="border-b border-ink/10 bg-cream/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4">
 
           <NavLink
             to="/dashboard"
@@ -63,7 +65,7 @@ export default function AppLayout() {
             </span>
           </NavLink>
 
-          <nav className="flex items-center gap-1">
+          <nav className="flex flex-wrap items-center gap-1">
 
             <NavLink
               to="/dashboard"

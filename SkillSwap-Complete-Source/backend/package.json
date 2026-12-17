@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "nodemon server.js",
     "start": "node server.js",
-    "check": "node --check server.js && node --check src/app.js && node --check src/controllers/authController.js && node --check src/controllers/profileController.js && node --check src/controllers/aiController.js && node --check src/routes/aiRoutes.js"
+    "check": "node --check server.js && node --check src/app.js && node --check src/utils/asyncHandler.js && node --check src/controllers/authController.js && node --check src/controllers/profileController.js && node --check src/controllers/userController.js && node --check src/controllers/aiController.js && node --check src/routes/aiRoutes.js"
   },
   "engines": {
     "node": ">=20.0.0"

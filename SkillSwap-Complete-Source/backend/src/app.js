@@ -20,7 +20,12 @@ const app = express();
 app.disable("x-powered-by");
 
 app.use(helmet({
-  contentSecurityPolicy: { directives: { imgSrc: ["'self'", "https:", "data:", "blob:"] } },
+  contentSecurityPolicy: {
+    directives: {
+      imgSrc: ["'self'", "https:", "data:", "blob:"],
+      connectSrc: ["'self'", "https:", "wss:", "ws:"],
+    },
+  },
 }));
 
 app.use(
