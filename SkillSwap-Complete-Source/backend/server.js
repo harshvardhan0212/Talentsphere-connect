@@ -291,7 +291,7 @@ const startServer = async () => {
    io = new Server(httpServer, {
       cors: {
         origin:
-          process.env.CLIENT_URL ||
+          process.env.CLIENT_URL || process.env.RENDER_EXTERNAL_URL ||
           // "https://ppcl6frs-5000.inc1.devtunnels.ms/",
           "http://localhost:5173",
         credentials: true,

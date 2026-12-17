@@ -13,6 +13,7 @@ import ChatPage from "./pages/ChatPage";
 import NotificationsPage from "./pages/NotificationsPage";
 import NearbyPage from "./pages/NearbyPage";
 import ReviewsPage from "./pages/ReviewsPage";
+import AiRoadmapPage from "./pages/AiRoadmapPage";
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/discover" element={<DiscoverPage />} />
+          <Route path="/roadmap" element={<AiRoadmapPage />} />
           <Route path="/requests" element={<RequestsPage />} />
           <Route
   path="/my-requests"

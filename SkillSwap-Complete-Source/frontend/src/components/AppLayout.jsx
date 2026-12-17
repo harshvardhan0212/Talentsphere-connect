@@ -8,6 +8,7 @@ import {
 import { useAuth } from "../context/AuthContext";
 import socket from "../socket";
 import toast from "react-hot-toast";
+import AiAssistantWidget from "./AiAssistantWidget";
 
 export default function AppLayout() {
   const { user, logout } = useAuth();
@@ -79,6 +80,13 @@ export default function AppLayout() {
             </NavLink>
 
             <NavLink
+              to="/roadmap"
+              className={navClass}
+            >
+              🗺️ Roadmap
+            </NavLink>
+
+            <NavLink
               to="/requests"
               className={navClass}
             >
@@ -143,6 +151,8 @@ export default function AppLayout() {
 
         <Outlet />
       </main>
+
+      <AiAssistantWidget />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
@@ -12,17 +13,20 @@ import requestRoutes from "./routes/requestRoutes.js";
 import messageRoutes from "./routes/messageRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
 import reviewRoutes from "./routes/reviewRoutes.js";
+import aiRoutes from "./routes/aiRoutes.js";
 
 const app = express();
 
 app.disable("x-powered-by");
 
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: { directives: { imgSrc: ["'self'", "https:", "data:", "blob:"] } },
+}));
 
 app.use(
   cors({
     origin:
-      process.env.CLIENT_URL ||
+      process.env.CLIENT_URL || process.env.RENDER_EXTERNAL_URL ||
       "http://localhost:5173",
     credentials: true,
   }),
@@ -100,6 +104,21 @@ app.use(
   "/api/reviews",
   reviewRoutes
 );
+
+app.use(
+  "/api/ai",
+  aiRoutes
+);
+if (process.env.NODE_ENV === "production") {
+  const dist = fileURLToPath(new URL("../../frontend/dist/", import.meta.url));
+  app.use("/api", notFound);
+  app.use(express.static(dist));
+  app.get("/{*path}", (req, res, next) => {
+    if (!req.accepts("html") || req.path.startsWith("/assets/")) return next();
+    res.sendFile("index.html", { root: dist });
+  });
+}
+
 // Error handlers
 app.use(notFound);
 app.use(errorHandler);
